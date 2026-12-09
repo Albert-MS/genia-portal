@@ -1,0 +1,19 @@
+:root{--petroli:#0f4c5c;--tinta:#1d2730;--suau:#5b6770;--fons:#f6f7f8;--vora:#d9dee2}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--tinta);background:var(--fons)}
+.banda{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px 20px;background:var(--petroli);color:#fff}
+.marca{font-weight:700;letter-spacing:.02em}
+.qui{display:flex;gap:8px;align-items:center}
+.qui select,.qui button{font:inherit;padding:6px 10px;border-radius:8px;border:0}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.caixa{max-width:420px;margin:48px auto;background:#fff;border:1px solid var(--vora);border-radius:12px;padding:24px}
+.caixa h1{margin-top:0;font-size:1.4rem}
+form{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+input{flex:1 1 220px;font:inherit;padding:10px;border:1px solid var(--vora);border-radius:8px}
+button{font:inherit;padding:10px 14px;border-radius:8px;border:0;background:var(--petroli);color:#fff;cursor:pointer}
+.avis{color:var(--suau);overflow-wrap:break-word}
+.pestanyes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pestanyes button{background:#fff;color:var(--tinta);border:1px solid var(--vora)}
+.pestanyes button[aria-selected=true]{background:var(--petroli);color:#fff;border-color:var(--petroli)}
+iframe{width:100%;height:calc(100vh - 140px);min-height:480px;border:1px solid var(--vora);border-radius:12px;background:#fff}
