@@ -1,4 +1,5 @@
 :root{--petroli:#0f4c5c;--tinta:#1d2730;--suau:#5b6770;--fons:#f6f7f8;--vora:#d9dee2}
+[hidden]{display:none !important}
 *{box-sizing:border-box}
 body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--tinta);background:var(--fons)}
 .banda{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
