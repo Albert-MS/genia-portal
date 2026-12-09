@@ -6,7 +6,9 @@
 
 const cfg = window.GENIA_CONFIG || {};
 const sb = window.supabase.createClient(cfg.url, cfg.anonKey, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "pkce" },
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: "implicit" },
+  // implicit: l'enllaç del correu obre la sessió en qualsevol navegador o mòbil
+  // (amb pkce només funcionava al mateix navegador i es trencava si es demanava el codi dues vegades).
 });
 const $ = (id) => document.getElementById(id);
 
@@ -25,15 +27,24 @@ async function inici() {
   const { data } = await sb.auth.getSession();
   if (data.session) return entra();
   $("entrada").hidden = false;
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get("error")) {
+    history.replaceState(null, "", location.pathname);
+    $("avis-entrada").textContent = "El enlace ya se ha usado o ha caducado. Pida un correo nuevo.";
+  }
 }
 
 $("f-correu").addEventListener("submit", async (e) => {
   e.preventDefault();
   const correu = $("correu").value.trim();
+  const boto = e.submitter || $("f-correu").querySelector("button");
+  boto.disabled = true;
+  setTimeout(() => { boto.disabled = false; }, 60000);   // Supabase només deixa un correu per minut
   $("avis-entrada").textContent = "Enviando…";
   // shouldCreateUser:false → només entren els usuaris que GenIA Consultors ha donat d'alta.
   const { error } = await sb.auth.signInWithOtp({ email: correu,
     options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
+  if (error && error.status === 429) { $("f-codi").hidden = false; $("avis-entrada").textContent = "Ya le hemos enviado un correo hace poco. Ábralo y pulse el enlace (solo sirve el último). Para pedir otro, espere un minuto."; return; }
   if (error) { $("avis-entrada").textContent = "No se ha podido enviar el código. Revise el correo o contacte con GenIA Consultors."; return; }
   $("f-codi").hidden = false;
   $("avis-entrada").textContent = "Le hemos enviado un correo: pulse el enlace, o escriba aquí el código si lo trae.";
