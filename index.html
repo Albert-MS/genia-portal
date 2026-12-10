@@ -6,11 +6,13 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src https://*.supabase.co wss://*.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src 'self' about: data:; img-src 'self' data: https:; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>GenIA Consultors · Área de empresa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="portal.css">
 </head>
 <body>
-<header class="banda">
-  <div class="marca">GenIA Consultors</div>
+<header class="top">
+  <div class="brand"><b>GenIA Consultors</b><span class="kind">Área de empresa</span></div>
   <div id="qui" class="qui" hidden>
     <select id="empresa" aria-label="Empresa"></select>
     <button id="surt" type="button">Salir</button>
@@ -18,22 +20,23 @@
 </header>
 
 <main>
-  <section id="entrada" class="caixa" hidden>
+  <section id="entrada" class="entrada" hidden>
     <h1>Área de empresa</h1>
     <p>Escriba su correo. Le enviaremos un código de acceso.</p>
     <form id="f-correu">
       <input id="correu" type="email" autocomplete="email" required placeholder="nombre@empresa.com">
-      <button type="submit">Enviar el código</button>
+      <button class="boto" type="submit">Enviar el código</button>
     </form>
     <form id="f-codi" hidden>
       <input id="codi" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required placeholder="Código">
-      <button type="submit">Entrar</button>
+      <button class="boto" type="submit">Entrar</button>
     </form>
     <p id="avis-entrada" class="avis" role="status"></p>
   </section>
 
   <section id="espai" hidden>
-    <nav id="pestanyes" class="pestanyes" role="tablist"></nav>
+    <nav id="pestanyes" class="tabs" role="tablist"></nav>
+    <div id="entregables" hidden></div>
     <p id="buit" class="avis" hidden>Todavía no hay documentos para su empresa.</p>
     <iframe id="pagina" title="Documento" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
   </section>
@@ -41,6 +44,7 @@
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" crossorigin="anonymous"></script>
+<script src="entregables.js"></script>
 <script src="portal.js"></script>
 </body>
 </html>

@@ -84,19 +84,80 @@ async function obreEmpresa(id) {
   lliuraments = data || [];
   const tipus = [...new Set(lliuraments.map((l) => l.tipus))];
   const nav = $("pestanyes");
-  nav.replaceChildren(...tipus.map((t) => {
+  const pest = (text, accio) => {
     const b = document.createElement("button");
-    b.type = "button"; b.setAttribute("role", "tab"); b.textContent = NOMS[t] || t;
-    b.onclick = () => obre(lliuraments.find((l) => l.tipus === t), b);
+    b.type = "button"; b.setAttribute("role", "tab"); b.textContent = text;
+    b.onclick = () => { [...nav.children].forEach((x) => x.setAttribute("aria-selected", String(x === b))); accio(); };
     return b;
-  }));
-  $("buit").hidden = lliuraments.length > 0;
-  $("pagina").hidden = !lliuraments.length;
-  if (nav.firstChild) nav.firstChild.click();
+  };
+  nav.replaceChildren(pest("Entregables", obreEntregables),
+    ...tipus.map((t) => pest(NOMS[t] || t, () => obre(lliuraments.find((l) => l.tipus === t)))));
+  $("buit").hidden = true;
+  nav.firstChild.click();
 }
 
-async function obre(l, boto) {
-  [...$("pestanyes").children].forEach((b) => b.setAttribute("aria-selected", String(b === boto)));
+// ------------------------------------------------------------------ entregables (migració 0002)
+let model = null;
+async function carregaEntregables() {
+  const q = (t, cols) => sb.from(t).select(cols).eq("empresa_id", empresa);
+  const [ex, dc, rt, de] = await Promise.all([
+    q("expedients", "clau, contingut, actualitzat, vigent").eq("vigent", true),
+    q("entregables", "id, expedient_clau, pas, titol, format, ruta, versio, mida, publicat, vigent").eq("vigent", true)
+      .order("publicat", { ascending: false }),
+    q("retorns", "expedient_clau, pas, nom, creat, estat"),
+    q("decisions", "expedient_clau, decisio, creada"),
+  ]);
+  model = { expedients: ex.data || [], docs: dc.data || [], retorns: rt.data || [], decisions: de.data || [] };
+}
+
+async function obreEntregables(triat) {
+  $("pagina").hidden = true;
+  $("entregables").hidden = false;
+  await carregaEntregables();
+  window.GeniaEntregables.pinta($("entregables"), model, ACCIONS, triat);
+}
+
+function avisa(text) {
+  const m = document.createElement("div");
+  m.className = "missatge"; m.setAttribute("role", "status"); m.textContent = text;
+  document.body.append(m);
+  setTimeout(() => m.remove(), 4500);
+}
+
+const ACCIONS = {
+  avisa,
+  async descarrega(d) {
+    const nom = d.ruta.split("/").pop().replace(/^[0-9a-f]{12}-/, "");
+    const { data, error } = await sb.storage.from("entregables").createSignedUrl(d.ruta, 60, { download: nom });
+    if (error || !data) { avisa("No se ha podido descargar. Vuelva a intentarlo."); return; }
+    const a = document.createElement("a");
+    a.href = data.signedUrl; a.rel = "noopener"; document.body.append(a); a.click(); a.remove();
+    sb.rpc("registra_acces", { p_empresa: empresa, p_accio: "descarregar", p_objecte: "entregable:" + d.id }).then(() => {}, () => {});
+  },
+  async puja(clau, pas, fitxer) {
+    const net = fitxer.name.normalize("NFKD").replace(/[^\w.-]+/g, "-").slice(-120);
+    const ruta = `${empresa}/${clau}/${pas}/${Date.now()}-${net}`;
+    avisa("Subiendo…");
+    const { error } = await sb.storage.from("retorns").upload(ruta, fitxer, { upsert: false, contentType: fitxer.type || undefined });
+    if (error) { avisa("No se ha podido subir el archivo."); return; }
+    const { data: u } = await sb.auth.getUser();
+    const r = await sb.from("retorns").insert({ empresa_id: empresa, expedient_clau: clau, pas, nom: fitxer.name.slice(0, 200),
+      ruta, mida: fitxer.size, creat_per: u.user.id });
+    avisa(r.error ? "El archivo se ha subido, pero no se ha registrado. Avise a GenIA Consultors." : "Recibido. GenIA Consultors lo revisará.");
+    obreEntregables(clau);
+  },
+  async decideix(clau, decisio) {
+    const { data: u } = await sb.auth.getUser();
+    const { error } = await sb.from("decisions").insert({ empresa_id: empresa, expedient_clau: clau, decisio, creada_per: u.user.id });
+    avisa(error ? "No se ha podido guardar la decisión." : decisio === "presentar" ? "Anotado: su empresa se presenta." : "Anotado: su empresa no se presenta.");
+    obreEntregables(clau);
+  },
+};
+
+async function obre(l) {
+  if (!l) return;
+  $("entregables").hidden = true;
+  $("pagina").hidden = false;
   const { data, error } = await sb.from("lliuraments").select("html").eq("id", l.id).single();
   if (error) return;
   subscripcions = {};
