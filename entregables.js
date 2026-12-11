@@ -122,7 +122,7 @@
           h("button", { class: "boto sec", type: "button", onclick: () => accions.decideix(clau, "no_presentar") }, "No nos presentamos"));
       }
       if (p.retorn && p.estat !== "fet" && p.estat !== "no_cal") {
-        const inp = h("input", { type: "file", accept: ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.zip",
+        const inp = h("input", { type: "file", accept: p.retorn_accepta || ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.zip,.txt,.eml,.msg",
           onchange: (e) => {
             const f = e.target.files && e.target.files[0];
             e.target.value = "";
@@ -131,6 +131,23 @@
             accions.puja(clau, p.clau, f);
           } });
         acc.append(h("label", { class: "puja" }, inp, p.retorn_text || "Subir documento"));
+        if (p.retorn_enganxar) {
+          // Pegar el texto tal cual (p. ej. copiado de la Plataforma o de un correo): se guarda como .txt.
+          const ta = h("textarea", { class: "enganxa", rows: "8", maxlength: "200000",
+            "aria-label": p.retorn_enganxar, placeholder: "Pegue aquí el texto tal como lo ha recibido." });
+          const envia = h("button", { class: "boto", type: "button", onclick: () => {
+            const t = ta.value.trim();
+            if (!t) { accions.avisa("No hay texto para enviar."); return; }
+            const dia = new Date().toISOString().slice(0, 10);
+            accions.puja(clau, p.clau, new File([t], `${p.retorn_fitxer || "texto"}-${dia}.txt`, { type: "text/plain" }));
+          } }, "Enviar el texto");
+          const caixa = h("div", { class: "enganxa-caixa", hidden: true }, ta, envia);
+          acc.append(h("button", { class: "boto sec", type: "button", "aria-expanded": "false", onclick: (e) => {
+            caixa.hidden = !caixa.hidden;
+            e.currentTarget.setAttribute("aria-expanded", String(!caixa.hidden));
+            if (!caixa.hidden) ta.focus();
+          } }, p.retorn_enganxar), caixa);
+        }
       }
       if (acc.childNodes.length) cos.append(acc);
       if (pret.length) {
