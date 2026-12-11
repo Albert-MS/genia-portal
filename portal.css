@@ -154,3 +154,9 @@ footer{color:var(--muted);font-size:14px;margin-top:32px;border-top:1px solid va
   ol.cami>li::after{left:16px;top:38px}
 }
 @media (prefers-reduced-motion:no-preference){nav.tabs button,.exp,.boto,label.puja{transition:background .15s,color .15s,border-color .15s}}
+
+/* Principi 25: cada columna tan ampla com el seu text. Etiquetes, xifres, dates i noms no es parteixen mai
+   a mig mot ni es parteixen en línies: la taula es desplaça de costat si cal. */
+.tag,.tq{white-space:nowrap;overflow-wrap:normal;word-break:normal;hyphens:none;max-width:none}
+td:has(> .tag:only-child),td:has(> .tq:only-child),th.estat,td.estat{width:1%;white-space:nowrap}
+td,th{overflow-wrap:break-word;word-break:normal;hyphens:none}
