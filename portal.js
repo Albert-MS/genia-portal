@@ -30,59 +30,135 @@ function pintaFixos() {
   const text = $("espai").hidden ? (x) => L.dues(x, " · ") : t;
   document.querySelectorAll("[data-t]").forEach((e) => { e.textContent = (e.tagName === "P" && $("espai").hidden ? L.dues : text)(e.dataset.t); });
   $("codi").placeholder = text("Código");
+  $("correu").setAttribute("aria-label", text("Correo"));
   $("empresa").setAttribute("aria-label", t("Empresa"));
   $("pagina").title = t("Documento");
   document.title = "GenIA Consultors · " + text("Área de empresa");
 }
 
+// L'enllaç del correu porta «#entra=<clau d'un sol ús>»: la part de darrere el # no arriba mai al servidor de la web.
+// Es fa servir sol si aquest navegador és el que ha demanat el correu (o ja hi havia entrat). Si no, surt un botó:
+// alguns programes de correu obren els enllaços per revisar-los, i així no els poden gastar.
+const DIES = Number(cfg.diesSessio) > 0 ? Number(cfg.diesSessio) : 30;   // el termini que diu el manual
+const adreca = new URLSearchParams(location.hash.slice(1));   // es llegeix abans que supabase-js netegi l'adreça
+const memoria = {   // en un navegador que no deixa desar res, el portal funciona igual, però no recorda
+  llegeix(k) { try { return localStorage.getItem("portal-" + k); } catch { return null; } },
+  desa(k, v) { try { v === null ? localStorage.removeItem("portal-" + k) : localStorage.setItem("portal-" + k, v); } catch { /* res */ } },
+};
+let via = adreca.get("access_token") ? "enllac" : "navegador";   // com s'ha entrat: queda al registre d'accessos
+
+const surt = () => sb.auth.signOut({ scope: "local" });   // només aquest navegador; el mòbil o l'altre ordinador, no
+function caducada() {
+  const des = Number(memoria.llegeix("entrada"));
+  if (!des) { memoria.desa("entrada", String(Date.now())); return false; }
+  return Date.now() - des > DIES * 86400000;
+}
+function mostraEntrada(text) {
+  $("entrada").hidden = false;
+  $("correu").value = $("correu").value || memoria.llegeix("demanat") || "";
+  if (text) text();
+}
+const enllacGastat = () => avisEntrada("Este enlace ya se ha usado o ha caducado. Pulse «Enviar el enlace» y recibirá uno nuevo.");
+
 async function inici() {
   pintaFixos();
-  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && !empresa && $("espai").hidden) entra(); });
+  // setTimeout: supabase-js no vol que se li demani res mentre avisa del canvi de sessió.
+  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN") setTimeout(entra, 0); });
+  const clau = adreca.get("entra");
   const { data } = await sb.auth.getSession();
-  if (data.session) return entra();
-  $("entrada").hidden = false;
-  const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get("error")) {
-    history.replaceState(null, "", location.pathname);
-    avisEntrada("El enlace ya se ha usado o ha caducado. Pida un correo nuevo.");
+  let sessio = Boolean(data.session);
+  if (sessio && via === "navegador" && caducada()) {
+    await surt();
+    sessio = false;
+    if (!clau) return mostraEntrada(() => avisEntrada("Hace tiempo que entró en este navegador. Por seguridad, pida un enlace nuevo."));
   }
+  if (clau) {
+    if (sessio || memoria.llegeix("demanat")) return entraAmbEnllac(clau, sessio);
+    $("f-enllac").hidden = false;
+    $("f-correu").hidden = true;
+    mostraEntrada();
+    $("f-enllac").addEventListener("submit", (e) => { e.preventDefault(); entraAmbEnllac(clau, false); }, { once: true });
+    return;
+  }
+  if (sessio) return entra();
+  if (adreca.get("error")) { history.replaceState(null, "", location.pathname); return mostraEntrada(enllacGastat); }
+  mostraEntrada();
+}
+
+// Obrir l'enllaç en una pestanya que ja té el portal obert només canvia el «#»: cal tornar a començar.
+window.addEventListener("hashchange", () => { if (location.hash.startsWith("#entra=")) location.reload(); });
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !$("espai").hidden && caducada()) surt().then(() => location.reload());
+});
+
+async function entraAmbEnllac(clau, sessio) {
+  via = "enllac";
+  const { error } = await sb.auth.verifyOtp({ token_hash: clau, type: "email" });
+  if (error && !error.status) {   // sense connexió, la clau continua bona: no es treu de l'adreça
+    via = "navegador";
+    return mostraEntrada(() => avisEntrada("No hay conexión. Vuelva a abrir el enlace del correo."));
+  }
+  history.replaceState(null, "", location.pathname);
+  if (!error) return entra();
+  via = "navegador";
+  if (sessio) return entra();     // l'enllaç ja no val, però aquest navegador ja hi havia entrat
+  $("f-enllac").hidden = true;
+  $("f-correu").hidden = false;
+  mostraEntrada(enllacGastat);
 }
 
 $("f-correu").addEventListener("submit", async (e) => {
   e.preventDefault();
   const correu = $("correu").value.trim();
-  const boto = e.submitter || $("f-correu").querySelector("button");
+  const boto = $("f-correu").querySelector("button");
   boto.disabled = true;
   setTimeout(() => { boto.disabled = false; }, 60000);   // Supabase només deixa un correu per minut
   avisEntrada("Enviando…");
   // shouldCreateUser:false → només entren els usuaris que GenIA Consultors ha donat d'alta.
   const { error } = await sb.auth.signInWithOtp({ email: correu,
     options: { shouldCreateUser: false, emailRedirectTo: location.origin + location.pathname } });
-  if (error && error.status === 429) { $("f-codi").hidden = false; avisEntrada("Ya le hemos enviado un correo hace poco. Ábralo y pulse el enlace (solo sirve el último). Para pedir otro, espere un minuto."); return; }
-  if (error) { avisEntrada("No se ha podido enviar el código. Revise el correo o contacte con GenIA Consultors."); return; }
+  if (error && (!error.status || error.status >= 500)) {
+    boto.disabled = false;
+    avisEntrada("Ahora no podemos enviar correos. Vuelva a intentarlo en unos minutos o contacte con GenIA Consultors.");
+    return;
+  }
+  // La resta d'errors (adreça desconeguda, massa seguit) responen igual que si tot anés bé: la pàgina no diu qui té accés.
+  memoria.desa("demanat", correu);
   $("f-codi").hidden = false;
-  avisEntrada("Le hemos enviado un correo: pulse el enlace, o escriba aquí el código si lo trae.");
+  avisEntrada("Si esta dirección tiene acceso, recibirá un correo en un par de minutos. Pulse el botón «Entrar» del último que le llegue. Si no llega, mire la carpeta de correo no deseado o contacte con GenIA Consultors.");
 });
 
 $("f-codi").addEventListener("submit", async (e) => {
   e.preventDefault();
+  via = "codi";
   const { error } = await sb.auth.verifyOtp({ email: $("correu").value.trim(), token: $("codi").value.trim(), type: "email" });
-  if (error) { avisEntrada("Código incorrecto o caducado."); return; }
+  if (error) { via = "navegador"; avisEntrada("Código incorrecto o caducado."); return; }
   entra();
 });
 
-$("surt").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+$("surt").addEventListener("click", async () => {
+  await surt();
+  memoria.desa("entrada", null);
+  location.replace(location.pathname);
+});
 
 // ------------------------------------------------------------------ espai de l'empresa
 const registra = (e, accio, objecte) => sb.rpc("registra_acces", { p_empresa: e, p_accio: accio, p_objecte: objecte }).then(() => {}, () => {});
+let entrant = false;   // l'avís de supabase-js i qui ha verificat la clau arriben alhora: s'entra una sola vegada
 async function entra() {
+  if (entrant || !$("espai").hidden) return;
+  entrant = true;
+  if (via !== "navegador") memoria.desa("entrada", String(Date.now()));
+  memoria.desa("demanat", null);
   $("entrada").hidden = true;
   const { data: emps, error } = await sb.from("empreses").select("id, nom, llengua").order("nom");
-  // Entrar es registra (principi 51), també si el compte no té cap empresa: així se sap que ha trobat la porta tancada.
-  if (!error) registra(emps && emps.length ? emps[0].id : null, "entrar", "portal");
+  // Entrar es registra (principi 51) amb la via, també si el compte no té cap empresa: així se sap que ha trobat la porta tancada.
+  if (!error) registra(emps && emps.length ? emps[0].id : null, "entrar", "portal:" + via);
   if (error || !emps || !emps.length) {
+    entrant = false;
     $("entrada").hidden = false;
-    avisEntrada("Su usuario todavía no tiene ninguna empresa asignada.");
+    if (error) avisEntrada("No se ha podido abrir su espacio. Vuelva a cargar la página.");
+    else avisEntrada("Su usuario todavía no tiene ninguna empresa asignada.");
     return;
   }
   const sel = $("empresa");

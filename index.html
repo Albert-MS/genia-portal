@@ -22,16 +22,20 @@
 <main>
   <section id="entrada" class="entrada" hidden>
     <h1 data-t="Área de empresa">Àrea d'empresa · Área de empresa</h1>
-    <p data-t="Escriba su correo. Le enviaremos un código de acceso.">Escriba su correo. Le enviaremos un código de acceso.</p>
-    <form id="f-correu">
-      <input id="correu" type="email" autocomplete="email" required placeholder="nom@empresa.com">
-      <button class="boto" type="submit" data-t="Enviar el código">Enviar el código</button>
-    </form>
-    <form id="f-codi" hidden>
-      <input id="codi" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required placeholder="Código">
+    <form id="f-enllac" hidden>
       <button class="boto" type="submit" data-t="Entrar">Entrar</button>
     </form>
+    <form id="f-correu">
+      <p data-t="Escriba su correo. Le enviaremos un mensaje con un botón para entrar.">Escriba su correo. Le enviaremos un mensaje con un botón para entrar.</p>
+      <input id="correu" type="email" autocomplete="email" required placeholder="nom@empresa.com">
+      <button class="boto" type="submit" data-t="Enviar el enlace">Enviar el enlace</button>
+    </form>
     <p id="avis-entrada" class="avis" role="status"></p>
+    <form id="f-codi" hidden>
+      <p data-t="¿El botón del correo no funciona? Escriba el código del mismo correo.">¿El botón del correo no funciona? Escriba el código del mismo correo.</p>
+      <input id="codi" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required placeholder="Código">
+      <button class="boto sec" type="submit" data-t="Entrar con el código">Entrar con el código</button>
+    </form>
   </section>
 
   <section id="espai" hidden>

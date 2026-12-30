@@ -6,15 +6,20 @@
   const CA = {
     // Banda i entrada
     "Área de empresa": "Àrea d'empresa", "Salir": "Sortir", "Empresa": "Empresa", "Documento": "Document",
-    "Escriba su correo. Le enviaremos un código de acceso.": "Escriviu el vostre correu. Us enviarem un codi d'accés.",
-    "Enviar el código": "Enviar el codi", "Código": "Codi", "Entrar": "Entrar", "Enviando…": "Enviant…",
-    "El enlace ya se ha usado o ha caducado. Pida un correo nuevo.": "L'enllaç ja s'ha fet servir o ha caducat. Demaneu un correu nou.",
-    "Ya le hemos enviado un correo hace poco. Ábralo y pulse el enlace (solo sirve el último). Para pedir otro, espere un minuto.":
-      "Ja us hem enviat un correu fa poc. Obriu-lo i premeu l'enllaç (només serveix l'últim). Per demanar-ne un altre, espereu un minut.",
-    "No se ha podido enviar el código. Revise el correo o contacte con GenIA Consultors.":
-      "No s'ha pogut enviar el codi. Reviseu el correu o contacteu amb GenIA Consultors.",
-    "Le hemos enviado un correo: pulse el enlace, o escriba aquí el código si lo trae.":
-      "Us hem enviat un correu: premeu l'enllaç, o escriviu aquí el codi si el porta.",
+    "Escriba su correo. Le enviaremos un mensaje con un botón para entrar.": "Escriviu el vostre correu. Us enviarem un missatge amb un botó per entrar.",
+    "Correo": "Correu", "Enviar el enlace": "Enviar l'enllaç", "Entrar": "Entrar", "Enviando…": "Enviant…",
+    "Código": "Codi", "Entrar con el código": "Entrar amb el codi",
+    "¿El botón del correo no funciona? Escriba el código del mismo correo.": "El botó del correu no funciona? Escriviu el codi del mateix correu.",
+    "Este enlace ya se ha usado o ha caducado. Pulse «Enviar el enlace» y recibirá uno nuevo.":
+      "Aquest enllaç ja s'ha fet servir o ha caducat. Premeu «Enviar l'enllaç» i en rebreu un de nou.",
+    "Hace tiempo que entró en este navegador. Por seguridad, pida un enlace nuevo.":
+      "Fa temps que vau entrar en aquest navegador. Per seguretat, demaneu un enllaç nou.",
+    "No hay conexión. Vuelva a abrir el enlace del correo.": "No hi ha connexió. Torneu a obrir l'enllaç del correu.",
+    "Ahora no podemos enviar correos. Vuelva a intentarlo en unos minutos o contacte con GenIA Consultors.":
+      "Ara no podem enviar correus. Torneu-ho a provar d'aquí a uns minuts o contacteu amb GenIA Consultors.",
+    "Si esta dirección tiene acceso, recibirá un correo en un par de minutos. Pulse el botón «Entrar» del último que le llegue. Si no llega, mire la carpeta de correo no deseado o contacte con GenIA Consultors.":
+      "Si aquesta adreça té accés, rebreu un correu en un parell de minuts. Premeu el botó «Entrar» de l'últim que us arribi. Si no arriba, mireu la carpeta de correu brossa o contacteu amb GenIA Consultors.",
+    "No se ha podido abrir su espacio. Vuelva a cargar la página.": "No s'ha pogut obrir el vostre espai. Torneu a carregar la pàgina.",
     "Código incorrecto o caducado.": "Codi incorrecte o caducat.",
     "Su usuario todavía no tiene ninguna empresa asignada.": "El vostre usuari encara no té cap empresa assignada.",
     "Registramos cuándo entra y qué documentos abre o descarga, solo para comprobar que el acceso funciona y saber si algo ha quedado pendiente.":

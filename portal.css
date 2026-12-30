@@ -31,6 +31,9 @@ main{max-width:1180px;margin:0 auto;padding:28px max(3vw,16px) 64px}
 .entrada h1{font-size:30px}
 .entrada p{white-space:pre-line}
 form{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+form p{flex:1 1 100%;margin:0 0 4px}
+#f-enllac .boto{flex:1 1 100%;min-height:52px;font-size:18px}
+#f-codi{border-top:1px solid var(--rule);padding-top:16px;margin-bottom:0}
 input[type=email],input[inputmode]{flex:1 1 220px;font:inherit;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--card);color:var(--ink)}
 .boto{font-weight:600;padding:10px 18px;border-radius:999px;border:0;background:var(--band);color:#fff;min-height:42px}
 .boto:hover{background:var(--brand)}
