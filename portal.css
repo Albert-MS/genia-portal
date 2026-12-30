@@ -39,6 +39,9 @@ input[type=email],input[inputmode]{flex:1 1 220px;font:inherit;padding:10px 12px
 .boto:disabled{opacity:.55;cursor:default}
 .avis{color:var(--muted);overflow-wrap:break-word}
 
+.registre{color:var(--muted);font-size:13px;max-width:75ch;margin:22px auto 0;white-space:pre-line}
+.entrada:not([hidden])~.registre{max-width:440px;margin-top:-36px}
+
 /* Títols */
 .doc{color:var(--muted);font-size:14px;margin:0}
 h1{font-family:var(--f-title);font-weight:700;overflow-wrap:break-word;font-size:clamp(30px,4.2vw,44px);line-height:1.06;letter-spacing:-.02em;margin:4px 0 8px;text-wrap:balance}

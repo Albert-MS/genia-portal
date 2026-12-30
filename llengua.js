@@ -17,6 +17,8 @@
       "Us hem enviat un correu: premeu l'enllaç, o escriviu aquí el codi si el porta.",
     "Código incorrecto o caducado.": "Codi incorrecte o caducat.",
     "Su usuario todavía no tiene ninguna empresa asignada.": "El vostre usuari encara no té cap empresa assignada.",
+    "Registramos cuándo entra y qué documentos abre o descarga, solo para comprobar que el acceso funciona y saber si algo ha quedado pendiente.":
+      "Registrem quan entreu i quins documents obriu o descarregueu, només per comprovar que l'accés funciona i saber si ha quedat res pendent.",
     // Pestanyes
     "Entregables": "Entregables", "Licitaciones": "Licitacions", "Fichas": "Fitxes", "Guías": "Guies",
     "Estrategia y plataformas": "Estratègia i plataformes", "Otros": "Altres",
