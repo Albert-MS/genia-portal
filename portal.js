@@ -74,9 +74,12 @@ $("f-codi").addEventListener("submit", async (e) => {
 $("surt").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
 
 // ------------------------------------------------------------------ espai de l'empresa
+const registra = (e, accio, objecte) => sb.rpc("registra_acces", { p_empresa: e, p_accio: accio, p_objecte: objecte }).then(() => {}, () => {});
 async function entra() {
   $("entrada").hidden = true;
   const { data: emps, error } = await sb.from("empreses").select("id, nom, llengua").order("nom");
+  // Entrar es registra (principi 51), també si el compte no té cap empresa: així se sap que ha trobat la porta tancada.
+  if (!error) registra(emps && emps.length ? emps[0].id : null, "entrar", "portal");
   if (error || !emps || !emps.length) {
     $("entrada").hidden = false;
     avisEntrada("Su usuario todavía no tiene ninguna empresa asignada.");
@@ -143,6 +146,7 @@ async function obreEntregables(triat) {
   await carregaEntregables();
   if (empresa !== de || $("entregables").hidden) return;
   window.GeniaEntregables.pinta($("entregables"), model, ACCIONS, triat);
+  if (!triat && model.expedients.length) registra(de, "veure", "entregables");
 }
 
 function avisa(text) {
@@ -160,7 +164,7 @@ const ACCIONS = {
     if (error || !data) { avisa(t("No se ha podido descargar. Vuelva a intentarlo.")); return; }
     const a = document.createElement("a");
     a.href = data.signedUrl; a.rel = "noopener"; document.body.append(a); a.click(); a.remove();
-    sb.rpc("registra_acces", { p_empresa: empresa, p_accio: "descarregar", p_objecte: "entregable:" + d.id }).then(() => {}, () => {});
+    registra(empresa, "descarregar", "entregable:" + d.id);
   },
   async puja(clau, pas, fitxer) {
     const net = fitxer.name.normalize("NFKD").replace(/[^\w.-]+/g, "-").slice(-120);
@@ -203,7 +207,7 @@ async function obre(l) {
   if (empresa !== de || oberta !== l.id) return;   // s'ha obert una altra cosa mentre carregava
   if (error || !data) { avisa(t("No se ha podido abrir el documento. Vuelva a intentarlo.")); return; }
   $("pagina").srcdoc = ambPont(data.html);
-  sb.rpc("registra_acces", { p_empresa: empresa, p_accio: "veure", p_objecte: l.tipus + ":" + l.id }).then(() => {}, () => {});
+  registra(empresa, "veure", l.tipus + ":" + l.id);
 }
 
 // ------------------------------------------------------------------ pont amb la pàgina
