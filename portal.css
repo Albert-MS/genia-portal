@@ -60,6 +60,7 @@ nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
 nav.tabs button{font-size:15px;font-weight:600;background:var(--card);color:var(--ink);border:1px solid var(--rule);padding:8px 16px;border-radius:999px;min-height:40px}
 nav.tabs button:hover{border-color:var(--brand)}
 nav.tabs button[aria-selected=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.actualitzat{margin:4px 0 12px;font-weight:600}
 nav.tabs small{font-weight:500;opacity:.7;margin-left:4px;font-variant-numeric:tabular-nums}
 
 /* Xifres en una fila ratllada */
