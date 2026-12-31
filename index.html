@@ -25,10 +25,24 @@
     <form id="f-enllac" hidden>
       <button class="boto" type="submit" data-t="Entrar">Entrar</button>
     </form>
+    <form id="f-primer" hidden>
+      <p data-t="Es la primera vez que entra. Confirme su correo y elija una contraseña.">Es la primera vez que entra. Confirme su correo y elija una contraseña.</p>
+      <label for="correu-primer" data-t="El correo donde ha recibido el mensaje">El correo donde ha recibido el mensaje</label>
+      <input id="correu-primer" type="email" autocomplete="username" required placeholder="nom@empresa.com">
+      <label for="clau-nova" data-t="Contraseña nueva (10 caracteres o más)">Contraseña nueva (10 caracteres o más)</label>
+      <input id="clau-nova" type="password" autocomplete="new-password" minlength="10" maxlength="72" required>
+      <label class="veu"><input id="veu-clau" type="checkbox"> <span data-t="Ver la contraseña">Ver la contraseña</span></label>
+      <button class="boto" type="submit" data-t="Guardar y entrar">Guardar y entrar</button>
+      <button id="ja-en-tinc" class="boto sec" type="button" data-t="Ya tengo contraseña">Ya tengo contraseña</button>
+    </form>
     <form id="f-correu">
-      <p data-t="Escriba su correo. Le enviaremos un mensaje con un botón para entrar.">Escriba su correo. Le enviaremos un mensaje con un botón para entrar.</p>
-      <input id="correu" type="email" autocomplete="email" required placeholder="nom@empresa.com">
-      <button class="boto" type="submit" data-t="Enviar el enlace">Enviar el enlace</button>
+      <label for="correu" data-t="Correo">Correo</label>
+      <input id="correu" type="email" autocomplete="username" required placeholder="nom@empresa.com">
+      <label for="clau" data-t="Contraseña">Contraseña</label>
+      <input id="clau" type="password" autocomplete="current-password">
+      <button class="boto" type="submit" data-t="Entrar">Entrar</button>
+      <p class="segon" data-t="¿No tiene contraseña o la ha olvidado? Escriba su correo y le enviaremos un mensaje con un botón para entrar.">¿No tiene contraseña o la ha olvidado? Escriba su correo y le enviaremos un mensaje con un botón para entrar.</p>
+      <button id="envia" class="boto sec" type="submit" data-t="Enviar el enlace">Enviar el enlace</button>
     </form>
     <p id="avis-entrada" class="avis" role="status"></p>
     <form id="f-codi" hidden>
