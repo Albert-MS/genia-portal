@@ -244,7 +244,12 @@ async function obreEmpresa(id) {
   ]);
   if (empresa !== id) return;   // mentre carregava, s'ha triat una altra empresa
   lliuraments = data || [];
-  const tipus = [...new Set(lliuraments.map((l) => l.tipus))];
+  // De cada tipus, l'última; de les fitxes i «Otros», l'última de cada títol (M-2026-105). Venen ordenades: la més nova primer.
+  const diversos = ["fitxa", "altres"];
+  const clau = (l) => l.tipus + (diversos.includes(l.tipus) ? "|" + l.titol : "");
+  const pagines = lliuraments.filter((l, i) => lliuraments.findIndex((x) => clau(x) === clau(l)) === i);
+  const ordre = [...new Set(pagines.map((l) => l.tipus))];
+  pagines.sort((a, b) => ordre.indexOf(a.tipus) - ordre.indexOf(b.tipus));
   const nav = $("pestanyes");
   const pest = (text, accio, dia) => {
     const b = document.createElement("button");
@@ -258,12 +263,12 @@ async function obreEmpresa(id) {
     return b;
   };
   nav.replaceChildren(pest(t("Entregables"), () => obreEntregables()),
-    ...tipus.map((k) => {
-      const l = lliuraments.find((x) => x.tipus === k);
-      return pest(t(NOMS[k] || k), () => obre(l), window.GeniaEntregables.dia(l.actualitzat));
+    ...pagines.map((l) => {
+      const sola = pagines.filter((x) => x.tipus === l.tipus).length === 1;
+      return pest(sola ? t(NOMS[l.tipus] || l.tipus) : l.titol, () => obre(l), window.GeniaEntregables.dia(l.actualitzat));
     }));
   // Sense cap licitació en preparació, la primera pàgina publicada; no una pestanya buida.
-  nav.children[!model.expedients.length && tipus.length ? 1 : 0].click();
+  nav.children[!model.expedients.length && pagines.length ? 1 : 0].click();
 }
 
 // ------------------------------------------------------------------ entregables (migració 0002)
