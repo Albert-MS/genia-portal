@@ -43,6 +43,11 @@
     "Estrategia y plataformas": "Estratègia i plataformes", "Otros": "Altres",
     "No se ha podido abrir el documento. Vuelva a intentarlo.": "No s'ha pogut obrir el document. Torneu-ho a provar.",
     // Avisos
+    "Puede consultarlo y descargarlo todo. Decidir, encargar y enviar documentos lo hace la persona autorizada de su empresa.":
+      "Ho podeu consultar i descarregar tot. Decidir, encarregar i enviar documents ho fa la persona autoritzada de la vostra empresa.",
+    "Su acceso es solo de consulta: esto lo hace la persona autorizada de su empresa.":
+      "El vostre accés és només de consulta: això ho fa la persona autoritzada de la vostra empresa.",
+    "La indica la persona autorizada de su empresa.": "La indica la persona autoritzada de la vostra empresa.",
     "No se ha podido descargar. Vuelva a intentarlo.": "No s'ha pogut descarregar. Torneu-ho a provar.",
     "Subiendo…": "Pujant…", "No se ha podido subir el archivo.": "No s'ha pogut pujar el fitxer.",
     "El archivo se ha subido, pero no se ha registrado. Avise a GenIA Consultors.":
