@@ -6,14 +6,28 @@
   const CA = {
     // Banda i entrada
     "Área de empresa": "Àrea d'empresa", "Salir": "Sortir", "Empresa": "Empresa", "Documento": "Document",
-    "Escriba su correo. Le enviaremos un mensaje con un botón para entrar.": "Escriviu el vostre correu. Us enviarem un missatge amb un botó per entrar.",
+    "Contraseña": "Contrasenya",
+    "¿No tiene contraseña o la ha olvidado? Escriba su correo y le enviaremos un mensaje con un botón para entrar.":
+      "No teniu contrasenya o l'heu oblidada? Escriviu el vostre correu i us enviarem un missatge amb un botó per entrar.",
+    "Es la primera vez que entra. Confirme su correo y elija una contraseña.":
+      "És la primera vegada que entreu. Confirmeu el vostre correu i trieu una contrasenya.",
+    "El correo donde ha recibido el mensaje": "El correu on heu rebut el missatge",
+    "Contraseña nueva (10 caracteres o más)": "Contrasenya nova (10 caràcters o més)",
+    "Ver la contraseña": "Veure la contrasenya", "Guardar y entrar": "Desar i entrar", "Ya tengo contraseña": "Ja tinc contrasenya",
+    "Entrando…": "Entrant…", "Escriba su contraseña.": "Escriviu la vostra contrasenya.",
+    "El correo o la contraseña no son correctos.": "El correu o la contrasenya no són correctes.",
+    "Demasiados intentos seguidos. Espere unos minutos y vuelva a probar.": "Massa intents seguits. Espereu uns minuts i torneu-ho a provar.",
+    "No hay conexión. Vuelva a intentarlo.": "No hi ha connexió. Torneu-ho a provar.",
+    "Esta contraseña no se puede usar. Elija otra más larga o menos habitual.": "Aquesta contrasenya no es pot fer servir. Trieu-ne una de més llarga o menys habitual.",
+    "Compruebe que el correo es el mismo donde ha recibido el mensaje. Si ya eligió una contraseña, pulse «Ya tengo contraseña». Si no, este enlace ya no vale: pida otro a GenIA Consultors.":
+      "Comproveu que el correu és el mateix on heu rebut el missatge. Si ja vau triar una contrasenya, premeu «Ja tinc contrasenya». Si no, aquest enllaç ja no val: demaneu-ne un altre a GenIA Consultors.",
     "Correo": "Correu", "Enviar el enlace": "Enviar l'enllaç", "Entrar": "Entrar", "Enviando…": "Enviant…",
     "Código": "Codi", "Entrar con el código": "Entrar amb el codi",
     "¿El botón del correo no funciona? Escriba el código del mismo correo.": "El botó del correu no funciona? Escriviu el codi del mateix correu.",
     "Este enlace ya se ha usado o ha caducado. Pulse «Enviar el enlace» y recibirá uno nuevo.":
       "Aquest enllaç ja s'ha fet servir o ha caducat. Premeu «Enviar l'enllaç» i en rebreu un de nou.",
-    "Hace tiempo que entró en este navegador. Por seguridad, pida un enlace nuevo.":
-      "Fa temps que vau entrar en aquest navegador. Per seguretat, demaneu un enllaç nou.",
+    "Hace tiempo que entró en este navegador. Por seguridad, vuelva a entrar.":
+      "Fa temps que vau entrar en aquest navegador. Per seguretat, torneu a entrar.",
     "No hay conexión. Vuelva a abrir el enlace del correo.": "No hi ha connexió. Torneu a obrir l'enllaç del correu.",
     "Ahora no podemos enviar correos. Vuelva a intentarlo en unos minutos o contacte con GenIA Consultors.":
       "Ara no podem enviar correus. Torneu-ho a provar d'aquí a uns minuts o contacteu amb GenIA Consultors.",

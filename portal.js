@@ -64,13 +64,14 @@ async function inici() {
   pintaFixos();
   // setTimeout: supabase-js no vol que se li demani res mentre avisa del canvi de sessió.
   sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN") setTimeout(entra, 0); });
+  if (adreca.get("primer")) return primeraVegada(adreca.get("primer"));
   const clau = adreca.get("entra");
   const { data } = await sb.auth.getSession();
   let sessio = Boolean(data.session);
   if (sessio && via === "navegador" && caducada()) {
     await surt();
     sessio = false;
-    if (!clau) return mostraEntrada(() => avisEntrada("Hace tiempo que entró en este navegador. Por seguridad, pida un enlace nuevo."));
+    if (!clau) return mostraEntrada(() => avisEntrada("Hace tiempo que entró en este navegador. Por seguridad, vuelva a entrar."));
   }
   if (clau) {
     if (sessio || memoria.llegeix("demanat")) return entraAmbEnllac(clau, sessio);
@@ -86,7 +87,7 @@ async function inici() {
 }
 
 // Obrir l'enllaç en una pestanya que ja té el portal obert només canvia el «#»: cal tornar a començar.
-window.addEventListener("hashchange", () => { if (location.hash.startsWith("#entra=")) location.reload(); });
+window.addEventListener("hashchange", () => { if (/^#(entra|primer)=/.test(location.hash)) location.reload(); });
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && !$("espai").hidden && caducada()) surt().then(() => location.reload());
 });
@@ -107,10 +108,64 @@ async function entraAmbEnllac(clau, sessio) {
   mostraEntrada(enllacGastat);
 }
 
+// Per què no s'ha pogut entrar amb contrasenya. No diu mai si l'adreça té compte.
+function motiu(error, altres) {
+  if (!error.status || error.status >= 500) return "No hay conexión. Vuelva a intentarlo.";
+  return error.status === 429 ? "Demasiados intentos seguidos. Espere unos minutos y vuelva a probar." : altres;
+}
+
+// La primera entrada: el correu que envia el consultor porta «#primer=<clau provisional>». La persona escriu la seva
+// adreça i tria la contrasenya, i la clau provisional deixa de valer. Obrir l'enllaç, sol, no gasta ni obre res.
+let posantClau = false;   // entre que s'entra amb la clau provisional i es desa la nova, el portal no s'obre
+function primeraVegada(provisional) {
+  $("f-primer").hidden = false;
+  $("f-correu").hidden = true;
+  mostraEntrada();
+  $("veu-clau").onchange = (e) => { $("clau-nova").type = e.target.checked ? "text" : "password"; };
+  $("ja-en-tinc").onclick = () => {
+    history.replaceState(null, "", location.pathname);
+    $("f-primer").hidden = true;
+    $("f-correu").hidden = false;
+    $("correu").value = $("correu-primer").value;
+    avisEntrada("");
+  };
+  $("f-primer").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (posantClau) return;
+    posantClau = true;
+    avisEntrada("Entrando…");
+    const falla = (text) => { posantClau = false; avisEntrada(text); };
+    const r = await sb.auth.signInWithPassword({ email: $("correu-primer").value.trim(), password: provisional });
+    if (r.error) return falla(motiu(r.error, "Compruebe que el correo es el mismo donde ha recibido el mensaje. Si ya eligió una contraseña, pulse «Ya tengo contraseña». Si no, este enlace ya no vale: pida otro a GenIA Consultors."));
+    const { error } = await sb.auth.updateUser({ password: $("clau-nova").value });
+    if (error) {
+      await surt();   // sense contrasenya pròpia no s'entra
+      return falla(motiu(error, "Esta contraseña no se puede usar. Elija otra más larga o menos habitual."));
+    }
+    posantClau = false;
+    history.replaceState(null, "", location.pathname);
+    $("clau-nova").value = "";
+    via = "contrasenya";
+    entra();
+  });
+}
+
 $("f-correu").addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (e.submitter && e.submitter.id === "envia") return demanaEnllac();
+  if (!$("clau").value) return avisEntrada("Escriba su contraseña.");
+  avisEntrada("Entrando…");
+  via = "contrasenya";
+  const { error } = await sb.auth.signInWithPassword({ email: $("correu").value.trim(), password: $("clau").value });
+  if (error) { via = "navegador"; return avisEntrada(motiu(error, "El correo o la contraseña no son correctos.")); }
+  $("clau").value = "";
+  avisEntrada("");
+  entra();
+});
+
+async function demanaEnllac() {
   const correu = $("correu").value.trim();
-  const boto = $("f-correu").querySelector("button");
+  const boto = $("envia");
   boto.disabled = true;
   setTimeout(() => { boto.disabled = false; }, 60000);   // Supabase només deixa un correu per minut
   avisEntrada("Enviando…");
@@ -126,7 +181,7 @@ $("f-correu").addEventListener("submit", async (e) => {
   memoria.desa("demanat", correu);
   $("f-codi").hidden = false;
   avisEntrada("Si esta dirección tiene acceso, recibirá un correo en un par de minutos. Pulse el botón «Entrar» del último que le llegue. Si no llega, mire la carpeta de correo no deseado o contacte con GenIA Consultors.");
-});
+}
 
 $("f-codi").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -146,7 +201,7 @@ $("surt").addEventListener("click", async () => {
 const registra = (e, accio, objecte) => sb.rpc("registra_acces", { p_empresa: e, p_accio: accio, p_objecte: objecte }).then(() => {}, () => {});
 let entrant = false;   // l'avís de supabase-js i qui ha verificat la clau arriben alhora: s'entra una sola vegada
 async function entra() {
-  if (entrant || !$("espai").hidden) return;
+  if (posantClau || entrant || !$("espai").hidden) return;
   entrant = true;
   if (via !== "navegador") memoria.desa("entrada", String(Date.now()));
   memoria.desa("demanat", null);
