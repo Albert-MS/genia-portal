@@ -219,6 +219,9 @@ async function entra() {
     else avisEntrada("Su usuario todavía no tiene ninguna empresa asignada.");
     return;
   }
+  const { data: jo } = await sb.auth.getUser();
+  const { data: vincles } = await sb.from("membres").select("empresa_id, rol").eq("usuari_id", jo && jo.user ? jo.user.id : "");
+  nomesMira = new Set((vincles || []).filter((v) => v.rol === "lectura").map((v) => v.empresa_id));
   const sel = $("empresa");
   sel.replaceChildren(...emps.map((x) => new Option(x.nom, x.id)));
   sel.hidden = emps.length < 2;
@@ -237,6 +240,7 @@ async function obreEmpresa(id) {
   empresa = id;
   tancaPagina();
   $("entregables").hidden = true;
+  $("nomes-mira").hidden = !nomesMira.has(id);
   const [{ data }] = await Promise.all([
     sb.from("lliuraments").select("id, tipus, titol, publicat, actualitzat")
       .eq("empresa_id", id).eq("vigent", true).order("publicat", { ascending: false }),
@@ -283,7 +287,7 @@ async function carregaEntregables() {
     q("retorns", "expedient_clau, pas, nom, creat, estat"),
     q("decisions", "expedient_clau, decisio, creada"),
   ]);
-  if (empresa === de) model = { expedients: ex.data || [], docs: dc.data || [], retorns: rt.data || [], decisions: dec.data || [] };
+  if (empresa === de) model = { nomesMira: nomesMira.has(de), expedients: ex.data || [], docs: dc.data || [], retorns: rt.data || [], decisions: dec.data || [] };
 }
 
 async function obreEntregables(triat) {
@@ -302,6 +306,9 @@ function avisa(text) {
   document.body.append(m);
   setTimeout(() => m.remove(), 4500);
 }
+
+let nomesMira = new Set();   // empreses on aquesta persona només mira (0009). Qui ho fa complir és la base de dades; aquí només s'explica
+const SENSE_PERMIS = "Su acceso es solo de consulta: esto lo hace la persona autorizada de su empresa.";
 
 const ACCIONS = {
   avisa,
@@ -409,6 +416,7 @@ window.addEventListener("message", async (e) => {
 });
 
 async function desa(col, id, d) {
+  if (nomesMira.has(empresa)) { avisa(t(SENSE_PERMIS)); throw new Error("només mira"); }
   if (col === "peticiones") {
     if (!id || id.length > 200) throw new Error("clau");
     const dades = { ...d }; delete dades.estado; delete dades.enlace; delete dades.fecha;

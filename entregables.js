@@ -89,7 +89,7 @@
     kp.push(h("div", { class: "kpi" + (dec ? (dec.decisio === "presentar" ? " ok" : "") : " warn") },
       h("div", { class: "l" }, t("Su decisión")),
       h("div", { class: "v" }, t(dec ? (dec.decisio === "presentar" ? "Se presenta" : "No se presenta") : "Pendiente")),
-      h("div", { class: "n" }, dec ? (fmtD(new Date(dec.creada)) ? t("Indicada el {d}.", { d: fmtD(new Date(dec.creada)) }) : t("Indicada.")) : t("Indíquela en el paso 1."))));
+      h("div", { class: "n" }, dec ? (fmtD(new Date(dec.creada)) ? t("Indicada el {d}.", { d: fmtD(new Date(dec.creada)) }) : t("Indicada.")) : t(model.nomesMira ? "La indica la persona autorizada de su empresa." : "Indíquela en el paso 1."))));
 
     // què es compra
     const qec = h("div", { class: "card" }, h("h2", {}, t("Qué se compra")),
@@ -125,11 +125,11 @@
                 .filter(Boolean).join(" · ")))),
           h("button", { class: "boto sec", type: "button", onclick: () => accions.descarrega(d) }, t("Descargar"))))) : null);
       const acc = h("div", { class: "accions" });
-      if (p.clau === "decisio" && !dec) {
+      if (p.clau === "decisio" && !dec && !model.nomesMira) {
         acc.append(h("button", { class: "boto", type: "button", onclick: () => accions.decideix(clau, "presentar") }, t("Sí, nos presentamos")),
           h("button", { class: "boto sec", type: "button", onclick: () => accions.decideix(clau, "no_presentar") }, t("No nos presentamos")));
       }
-      if (p.retorn && p.estat !== "fet" && p.estat !== "no_cal") {
+      if (p.retorn && !model.nomesMira && p.estat !== "fet" && p.estat !== "no_cal") {
         const inp = h("input", { type: "file", accept: p.retorn_accepta || ".pdf,.docx,.xlsx,.jpg,.jpeg,.png,.zip,.txt,.eml,.msg",
           onchange: (e) => {
             const f = e.target.files && e.target.files[0];

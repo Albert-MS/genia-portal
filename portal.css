@@ -142,6 +142,10 @@ ul.docs .ic.txt,ul.docs .ic.zip,ul.docs .ic.html{background:#56636f}
 ul.docs .nom{font-weight:600;overflow-wrap:break-word}
 ul.docs .meta{font-size:13px;color:var(--muted)}
 
+/* Qui només mira (0009) */
+.nomes-mira{margin:0 0 14px;padding:10px 14px;border:1px solid var(--rule);border-radius:10px;font-size:15px;color:var(--muted)}
+.nomes-mira[hidden]{display:none}
+
 /* Accions de l'empresa */
 .accions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
 label.puja{position:relative;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:15px;padding:9px 16px;border-radius:999px;border:1px dashed var(--brand);color:var(--brand);cursor:pointer;min-height:42px}
