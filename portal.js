@@ -63,7 +63,8 @@ const enllacGastat = () => avisEntrada("Este enlace ya se ha usado o ha caducado
 async function inici() {
   pintaFixos();
   // setTimeout: supabase-js no vol que se li demani res mentre avisa del canvi de sessió.
-  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN") setTimeout(entra, 0); });
+  // Amb l'enllaç de la primera entrada mana el formulari, encara que aquest navegador ja tingui una altra sessió oberta.
+  sb.auth.onAuthStateChange((ev) => { if (ev === "SIGNED_IN" && !primera) setTimeout(entra, 0); });
   if (adreca.get("primer")) return primeraVegada(adreca.get("primer"));
   const clau = adreca.get("entra");
   const { data } = await sb.auth.getSession();
@@ -116,6 +117,7 @@ function motiu(error, altres) {
 
 // La primera entrada: el correu que envia el consultor porta «#primer=<clau provisional>». La persona escriu la seva
 // adreça i tria la contrasenya, i la clau provisional deixa de valer. Obrir l'enllaç, sol, no gasta ni obre res.
+let primera = Boolean(adreca.get("primer"));   // el formulari de la primera entrada és a la vista
 let posantClau = false;   // entre que s'entra amb la clau provisional i es desa la nova, el portal no s'obre
 function primeraVegada(provisional) {
   $("f-primer").hidden = false;
@@ -123,6 +125,7 @@ function primeraVegada(provisional) {
   mostraEntrada();
   $("veu-clau").onchange = (e) => { $("clau-nova").type = e.target.checked ? "text" : "password"; };
   $("ja-en-tinc").onclick = () => {
+    primera = false;
     history.replaceState(null, "", location.pathname);
     $("f-primer").hidden = true;
     $("f-correu").hidden = false;
@@ -142,7 +145,7 @@ function primeraVegada(provisional) {
       await surt();   // sense contrasenya pròpia no s'entra
       return falla(motiu(error, "Esta contraseña no se puede usar. Elija otra más larga o menos habitual."));
     }
-    posantClau = false;
+    posantClau = primera = false;
     history.replaceState(null, "", location.pathname);
     $("clau-nova").value = "";
     via = "contrasenya";
