@@ -45,6 +45,12 @@
     return { txt: t("En {n} días", { n: dies }), cls: dies <= 3 ? "urgent" : dies <= 7 ? "prop" : "", dies };
   }
 
+  // La data de l'última actualització arriba com la diu el document: «2026-05-04» o, a l'hora de Madrid, «2026-05-04T09:30».
+  function dia(s) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}:\d{2}))?$/.exec(s || "");
+    return m ? `${m[3]}/${m[2]}/${m[1]}` + (m[4] ? " " + m[4] : "") : "";
+  }
+
   function ultimaDecisio(decisions, clau) {
     return (decisions || []).filter((x) => x.expedient_clau === clau)
       .sort((a, b) => String(b.creada).localeCompare(String(a.creada)))[0] || null;
@@ -115,7 +121,7 @@
         pdocs.length ? h("ul", { class: "docs" }, pdocs.map((d) => h("li", {},
           h("div", { class: "f" }, h("span", { class: "ic " + d.format }, t(FMT[d.format] || d.format).toUpperCase().slice(0, 4)),
             h("div", {}, h("div", { class: "nom" }, d.titol),
-              h("div", { class: "meta" }, [t(FMT[d.format] || d.format), d.versio, d.publicat ? fmtD(new Date(d.publicat)) : null]
+              h("div", { class: "meta" }, [t(FMT[d.format] || d.format), d.versio, dia(d.actualitzat) || (d.publicat ? fmtD(new Date(d.publicat)) : null)]
                 .filter(Boolean).join(" · ")))),
           h("button", { class: "boto sec", type: "button", onclick: () => accions.descarrega(d) }, t("Descargar"))))) : null);
       const acc = h("div", { class: "accions" });
@@ -162,6 +168,7 @@
     return h("div", {},
       h("p", { class: "doc" }, `${c.organ || ""} · ` + t("Expediente {e}", { e: c.expedient || "" })),
       h("h1", {}, c.titol || clau),
+      dia(c.actualitzat) ? h("p", { class: "actualitzat" }, t("Última actualización") + ": " + dia(c.actualitzat)) : null,
       c.resum ? h("p", { class: "sub" }, c.resum) : null,
       h("div", { class: "kpis" }, kp),
       qec, dts,
@@ -194,5 +201,5 @@
     cont.append(pintaExpedient(model, actual, accions, ara));
   }
 
-  window.GeniaEntregables = { pinta };
+  window.GeniaEntregables = { pinta, dia };
 })();

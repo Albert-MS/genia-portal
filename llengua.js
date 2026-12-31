@@ -6,7 +6,7 @@
   const CA = {
     // Banda i entrada
     "Área de empresa": "Àrea d'empresa", "Salir": "Sortir", "Empresa": "Empresa", "Documento": "Document",
-    "Contraseña": "Contrasenya",
+    "Contraseña": "Contrasenya", "Última actualización": "Última actualització",
     "¿No tiene contraseña o la ha olvidado? Escriba su correo y le enviaremos un mensaje con un botón para entrar.":
       "No teniu contrasenya o l'heu oblidada? Escriviu el vostre correu i us enviarem un missatge amb un botó per entrar.",
     "Es la primera vez que entra. Confirme su correo y elija una contraseña.":

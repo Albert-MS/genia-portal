@@ -238,7 +238,7 @@ async function obreEmpresa(id) {
   tancaPagina();
   $("entregables").hidden = true;
   const [{ data }] = await Promise.all([
-    sb.from("lliuraments").select("id, tipus, titol, publicat")
+    sb.from("lliuraments").select("id, tipus, titol, publicat, actualitzat")
       .eq("empresa_id", id).eq("vigent", true).order("publicat", { ascending: false }),
     carregaEntregables(),
   ]);
@@ -246,14 +246,22 @@ async function obreEmpresa(id) {
   lliuraments = data || [];
   const tipus = [...new Set(lliuraments.map((l) => l.tipus))];
   const nav = $("pestanyes");
-  const pest = (text, accio) => {
+  const pest = (text, accio, dia) => {
     const b = document.createElement("button");
     b.type = "button"; b.setAttribute("role", "tab"); b.textContent = text;
+    if (dia) {   // la mateixa data que diu el document a dalt (principi 52)
+      const s = document.createElement("small");
+      s.textContent = " " + dia; s.title = t("Última actualización");
+      b.append(s);
+    }
     b.onclick = () => { [...nav.children].forEach((x) => x.setAttribute("aria-selected", String(x === b))); accio(); };
     return b;
   };
   nav.replaceChildren(pest(t("Entregables"), () => obreEntregables()),
-    ...tipus.map((k) => pest(t(NOMS[k] || k), () => obre(lliuraments.find((l) => l.tipus === k)))));
+    ...tipus.map((k) => {
+      const l = lliuraments.find((x) => x.tipus === k);
+      return pest(t(NOMS[k] || k), () => obre(l), window.GeniaEntregables.dia(l.actualitzat));
+    }));
   // Sense cap licitació en preparació, la primera pàgina publicada; no una pestanya buida.
   nav.children[!model.expedients.length && tipus.length ? 1 : 0].click();
 }
@@ -265,7 +273,7 @@ async function carregaEntregables() {
   const q = (taula, cols) => sb.from(taula).select(cols).eq("empresa_id", de);
   const [ex, dc, rt, dec] = await Promise.all([
     q("expedients", "clau, contingut, actualitzat, vigent").eq("vigent", true),
-    q("entregables", "id, expedient_clau, pas, titol, format, ruta, versio, mida, publicat, vigent").eq("vigent", true)
+    q("entregables", "id, expedient_clau, pas, titol, format, ruta, versio, mida, publicat, actualitzat, vigent").eq("vigent", true)
       .order("publicat", { ascending: false }),
     q("retorns", "expedient_clau, pas, nom, creat, estat"),
     q("decisions", "expedient_clau, decisio, creada"),
