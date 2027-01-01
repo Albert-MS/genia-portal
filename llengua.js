@@ -22,6 +22,15 @@
     "Compruebe que el correo es el mismo donde ha recibido el mensaje. Si ya eligió una contraseña, pulse «Ya tengo contraseña». Si no, este enlace ya no vale: pida otro a GenIA Consultors.":
       "Comproveu que el correu és el mateix on heu rebut el missatge. Si ja vau triar una contrasenya, premeu «Ja tinc contrasenya». Si no, aquest enllaç ja no val: demaneu-ne un altre a GenIA Consultors.",
     "Correo": "Correu", "Enviar el enlace": "Enviar l'enllaç", "Entrar": "Entrar", "Enviando…": "Enviant…",
+    "Su cuenta ve todas las empresas. Por eso necesita un segundo paso: un código de su móvil. Solo se prepara una vez.":
+      "El vostre compte veu totes les empreses. Per això necessita un segon pas: un codi del vostre mòbil. Només es prepara una vegada.",
+    "Abra la cámara del móvil, enfoque este dibujo y toque el aviso que sale para guardarlo.":
+      "Obriu la càmera del mòbil, enfoqueu aquest dibuix i toqueu l'avís que surt per desar-lo.",
+    "No puedo enfocar el dibujo": "No puc enfocar el dibuix",
+    "Escriba esta clave en la aplicación de códigos del móvil:": "Escriviu aquesta clau a l'aplicació de codis del mòbil:",
+    "Código de 6 cifras del móvil": "Codi de 6 xifres del mòbil",
+    "El código no es correcto. Espere a que cambie en el móvil y escriba el nuevo.": "El codi no és correcte. Espereu que canviï al mòbil i escriviu el nou.",
+    "No se ha podido preparar el segundo paso. Vuelva a cargar la página.": "No s'ha pogut preparar el segon pas. Torneu a carregar la pàgina.",
     "Código": "Codi", "Entrar con el código": "Entrar amb el codi",
     "¿El botón del correo no funciona? Escriba el código del mismo correo.": "El botó del correu no funciona? Escriviu el codi del mateix correu.",
     "Este enlace ya se ha usado o ha caducado. Pulse «Enviar el enlace» y recibirá uno nuevo.":
