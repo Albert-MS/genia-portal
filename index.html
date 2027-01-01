@@ -44,6 +44,18 @@
       <p class="segon" data-t="¿No tiene contraseña o la ha olvidado? Escriba su correo y le enviaremos un mensaje con un botón para entrar.">¿No tiene contraseña o la ha olvidado? Escriba su correo y le enviaremos un mensaje con un botón para entrar.</p>
       <button id="envia" class="boto sec" type="submit" data-t="Enviar el enlace">Enviar el enlace</button>
     </form>
+    <form id="f-segon" hidden>
+      <div id="segon-alta" hidden>
+        <p data-t="Su cuenta ve todas las empresas. Por eso necesita un segundo paso: un código de su móvil. Solo se prepara una vez.">Su cuenta ve todas las empresas. Por eso necesita un segundo paso: un código de su móvil. Solo se prepara una vez.</p>
+        <p data-t="Abra la cámara del móvil, enfoque este dibujo y toque el aviso que sale para guardarlo.">Abra la cámara del móvil, enfoque este dibujo y toque el aviso que sale para guardarlo.</p>
+        <img id="segon-qr" alt="" width="220" height="220">
+        <details><summary data-t="No puedo enfocar el dibujo">No puedo enfocar el dibujo</summary><p data-t="Escriba esta clave en la aplicación de códigos del móvil:">Escriba esta clave en la aplicación de códigos del móvil:</p><code id="segon-clau"></code></details>
+      </div>
+      <label for="segon-codi" data-t="Código de 6 cifras del móvil">Código de 6 cifras del móvil</label>
+      <input id="segon-codi" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" required placeholder="000000">
+      <button class="boto" type="submit" data-t="Entrar">Entrar</button>
+      <button id="segon-surt" class="boto sec" type="button" data-t="Salir">Salir</button>
+    </form>
     <p id="avis-entrada" class="avis" role="status"></p>
     <form id="f-codi" hidden>
       <p data-t="¿El botón del correo no funciona? Escriba el código del mismo correo.">¿El botón del correo no funciona? Escriba el código del mismo correo.</p>

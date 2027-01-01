@@ -202,12 +202,71 @@ $("surt").addEventListener("click", async () => {
 
 // ------------------------------------------------------------------ espai de l'empresa
 const registra = (e, accio, objecte) => sb.rpc("registra_acces", { p_empresa: e, p_accio: accio, p_objecte: objecte }).then(() => {}, () => {});
+
+// Segon pas de l'equip consultor (M-2026-108): el seu compte veu totes les empreses. Qui ho fa complir és la base de dades
+// (migració 0010): sense el codi, no dona res. Aquí només es demana. A les empreses no se'ls demana mai.
+let segon = null;   // {factor}: el formulari del segon pas és a la vista (supabase-js torna a avisar cada vegada que es torna a la pestanya)
+async function faltaSegonPas() {
+  const { data: s } = await sb.auth.getSession();
+  const jo = s && s.session && s.session.user ? s.session.user.id : "";
+  const { data: equip, error } = await sb.from("consultors").select("usuari_id").eq("usuari_id", jo);
+  if (error) return "No se ha podido abrir su espacio. Vuelva a cargar la página.";
+  if (!equip.length) return null;
+  const nivell = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (nivell.data && nivell.data.currentLevel === "aal2") return null;
+  const falla = "No se ha podido preparar el segundo paso. Vuelva a cargar la página.";
+  const factors = await sb.auth.mfa.listFactors();
+  if (factors.error) return falla;
+  let factor = factors.data.totp.find((f) => f.status === "verified");
+  if (!factor) {
+    // Un intent anterior a mitges no serveix: es treu i es fa un dibuix nou.
+    for (const f of factors.data.all.filter((x) => x.factor_type === "totp" && x.status !== "verified")) await sb.auth.mfa.unenroll({ factorId: f.id });
+    const nou = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Portal", issuer: "GenIA Consultors" });
+    if (nou.error) return falla;
+    factor = nou.data;
+    const svg = factor.totp.qr_code.replace(/^data:[^,]*,/, "");
+    $("segon-qr").src = "data:image/svg+xml;utf-8," + encodeURIComponent(svg);
+    $("segon-clau").textContent = factor.totp.secret;
+    $("segon-alta").hidden = false;
+  }
+  segon = { factor: factor.id };
+  $("f-segon").hidden = false;
+  $("f-correu").hidden = $("f-codi").hidden = $("f-enllac").hidden = $("f-primer").hidden = true;
+  return "";
+}
+$("segon-surt").onclick = () => $("surt").click();
+$("f-segon").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const boto = $("f-segon").querySelector(".boto");
+  if (boto.disabled) return;
+  boto.disabled = true;
+  avisEntrada("Entrando…");
+  const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: segon.factor, code: $("segon-codi").value.replace(/\s/g, "") });
+  boto.disabled = false;
+  $("segon-codi").value = "";
+  if (error) return avisEntrada(motiu(error, "El código no es correcto. Espere a que cambie en el móvil y escriba el nuevo."));
+  segon = null;
+  $("segon-qr").removeAttribute("src");   // la clau del dibuix no queda a la pàgina
+  $("segon-clau").textContent = "";
+  $("f-segon").hidden = $("segon-alta").hidden = true;
+  avisEntrada("");
+  entra();
+});
+
 let entrant = false;   // l'avís de supabase-js i qui ha verificat la clau arriben alhora: s'entra una sola vegada
 async function entra() {
-  if (posantClau || entrant || !$("espai").hidden) return;
+  if (posantClau || entrant || segon || !$("espai").hidden) return;
   entrant = true;
   if (via !== "navegador") memoria.desa("entrada", String(Date.now()));
   memoria.desa("demanat", null);
+  const falta = await faltaSegonPas();
+  if (falta !== null) {
+    entrant = false;
+    $("entrada").hidden = false;
+    avisEntrada(falta);
+    if (segon) $("segon-codi").focus();
+    return;
+  }
   $("entrada").hidden = true;
   const { data: emps, error } = await sb.from("empreses").select("id, nom, llengua").order("nom");
   // Entrar es registra (principi 51) amb la via, també si el compte no té cap empresa: així se sap que ha trobat la porta tancada.
