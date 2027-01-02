@@ -62,6 +62,8 @@
     "El archivo se ha subido, pero no se ha registrado. Avise a GenIA Consultors.":
       "El fitxer s'ha pujat, però no s'ha registrat. Aviseu GenIA Consultors.",
     "Recibido. GenIA Consultors lo revisará.": "Rebut. GenIA Consultors ho revisarà.",
+    "Este navegador no puede guardar lo que escribe. Envíelo antes de cerrar la página.":
+      "Aquest navegador no pot desar el que escriviu. Envieu-ho abans de tancar la pàgina.",
     "No se ha podido guardar la decisión.": "No s'ha pogut desar la decisió.",
     "Anotado: su empresa se presenta.": "Anotat: la vostra empresa s'hi presenta.",
     "Anotado: su empresa no se presenta.": "Anotat: la vostra empresa no s'hi presenta.",

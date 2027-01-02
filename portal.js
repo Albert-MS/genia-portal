@@ -369,6 +369,18 @@ function avisa(text) {
 let nomesMira = new Set();   // empreses on aquesta persona només mira (0009). Qui ho fa complir és la base de dades; aquí només s'explica
 const SENSE_PERMIS = "Su acceso es solo de consulta: esto lo hace la persona autorizada de su empresa.";
 
+// Un fitxer, a la carpeta privada de l'empresa. Torna on s'ha desat.
+async function pujaFitxer(de, clau, pas, fitxer) {
+  const net = fitxer.name.normalize("NFKD").replace(/[^\w.-]+/g, "-").slice(-120);
+  const ruta = `${de}/${clau}/${pas}/${Date.now()}-${net}`;
+  const { error } = await sb.storage.from("retorns").upload(ruta, fitxer, { upsert: false, contentType: fitxer.type || undefined });
+  if (error) throw error;
+  const { data: u } = await sb.auth.getUser();
+  const r = await sb.from("retorns").insert({ empresa_id: de, expedient_clau: clau, pas, nom: fitxer.name.slice(0, 200), ruta, mida: fitxer.size, creat_per: u.user.id });
+  if (r.error) throw Object.assign(new Error("registre"), { registre: true });
+  return ruta;
+}
+
 const ACCIONS = {
   avisa,
   async descarrega(d) {
@@ -380,15 +392,12 @@ const ACCIONS = {
     registra(empresa, "descarregar", "entregable:" + d.id);
   },
   async puja(clau, pas, fitxer) {
-    const net = fitxer.name.normalize("NFKD").replace(/[^\w.-]+/g, "-").slice(-120);
-    const ruta = `${empresa}/${clau}/${pas}/${Date.now()}-${net}`;
     avisa(t("Subiendo…"));
-    const { error } = await sb.storage.from("retorns").upload(ruta, fitxer, { upsert: false, contentType: fitxer.type || undefined });
-    if (error) { avisa(t("No se ha podido subir el archivo.")); return; }
-    const { data: u } = await sb.auth.getUser();
-    const r = await sb.from("retorns").insert({ empresa_id: empresa, expedient_clau: clau, pas, nom: fitxer.name.slice(0, 200),
-      ruta, mida: fitxer.size, creat_per: u.user.id });
-    avisa(t(r.error ? "El archivo se ha subido, pero no se ha registrado. Avise a GenIA Consultors." : "Recibido. GenIA Consultors lo revisará."));
+    let text = "Recibido. GenIA Consultors lo revisará.";
+    try { await pujaFitxer(empresa, clau, pas, fitxer); }
+    catch (e) { text = e.registre ? "El archivo se ha subido, pero no se ha registrado. Avise a GenIA Consultors." : "No se ha podido subir el archivo."; }
+    avisa(t(text));
+    if (text === "No se ha podido subir el archivo.") return;
     obreEntregables(clau);
   },
   async decideix(clau, decisio) {
@@ -419,7 +428,9 @@ async function obre(l) {
   const { data, error } = await sb.from("lliuraments").select("html").eq("id", l.id).single();
   if (empresa !== de || oberta !== l.id) return;   // s'ha obert una altra cosa mentre carregava
   if (error || !data) { avisa(t("No se ha podido abrir el documento. Vuelva a intentarlo.")); return; }
-  $("pagina").srcdoc = ambPont(data.html);
+  const esb = await preparaEsborrany(l, data.html);
+  if (empresa !== de || oberta !== l.id) return;
+  $("pagina").srcdoc = ambPont(data.html, esb);
   registra(empresa, "veure", l.tipus + ":" + l.id);
 }
 
@@ -431,9 +442,9 @@ async function obre(l) {
 const PONT = `<script>(function(){
   var n=0,esperes={},escoltes={};
   addEventListener("message",function(e){if(e.source!==parent)return;var m=e.data||{};
-    if(m.genia==="resposta"&&esperes[m.n]){esperes[m.n][m.ok?0:1](m.error);delete esperes[m.n]}
+    if(m.genia==="resposta"&&esperes[m.n]){esperes[m.n][m.ok?0:1](m.ok?m.valor:new Error(m.error));delete esperes[m.n]}
     if(m.genia==="instantania"&&escoltes[m.col]){var docs=(m.docs||[]).map(function(d){return{id:d.id,data:function(){return d.data}}});
-      escoltes[m.col].forEach(function(cb){try{cb({docs:docs})}catch(x){}})}});
+      escoltes[m.col].forEach(function(cb){try{cb({docs:docs,nomesMira:!!m.nomesMira})}catch(x){}})}});
   function envia(m){return new Promise(function(ok,ko){m.n=++n;m.genia="db";esperes[m.n]=[ok,ko];parent.postMessage(m,"*")})}
   var db={collection:function(c){return{onSnapshot:function(cb,err){(escoltes[c]=escoltes[c]||[]).push(cb);
       parent.postMessage({genia:"db",op:"escolta",col:c},"*");return function(){}}}},
@@ -443,13 +454,94 @@ const PONT = `<script>(function(){
     if(c==="ajustes"&&d.canvis!==undefined){d.cambios=d.canvis;delete d.canvis}
     if(c==="peticiones"&&!d.clau)return Promise.reject(new Error("falta la clau"));
     return envia({op:"desa",col:c,id:c==="peticiones"?String(d.clau):"nou",data:d})};
+  window.paginaEscolta=function(c,cb){db.collection(c).onSnapshot(cb)};
+  window.paginaFitxers={desa:function(k,f){return envia({op:"fitxer-desa",k:k,fitxer:f})},llegeix:function(k){return envia({op:"fitxer-llegeix",k:k})},
+    treu:function(k){return envia({op:"fitxer-treu",k:k})},puja:function(clau,pas,f){return envia({op:"puja",clau:clau,pas:pas,fitxer:f})}};
+  var E=__ESBORRANY__;if(E){var M=Object.assign(Object.create(null),E),avisa=function(k,v){parent.postMessage({genia:"db",op:"esborrany",k:k,v:v},"*")};
+    Object.defineProperty(window,"localStorage",{configurable:true,value:{getItem:function(k){return k in M?M[k]:null},setItem:function(k,v){M[k]=String(v);avisa(k,M[k])},
+      removeItem:function(k){delete M[k];avisa(k,null)},key:function(i){var l=Object.keys(M);return i<l.length?l[i]:null},get length(){return Object.keys(M).length}}})}
   window.claude={use:function(nom){return Promise.resolve(nom==="db"?db:null)}};
 })();<\/script>`;
 
 // El pont va just després de <head>, perquè el <!doctype> quedi el primer i s'executi abans que la pàgina.
-function ambPont(html) {
+function ambPont(html, esb) {
   const m = /<head[^>]*>/i.exec(html);
-  return m ? html.slice(0, m.index + m[0].length) + PONT + html.slice(m.index + m[0].length) : PONT + html;
+  const pont = PONT.split("__ESBORRANY__").join(JSON.stringify(esb || null).replace(/</g, "\\u003c"));
+  return m ? html.slice(0, m.index + m[0].length) + pont + html.slice(m.index + m[0].length) : pont + html;
+}
+
+// El que s'escriu a una pàgina i encara no s'ha enviat (M-2026-131). La pàgina viu en un marc aïllat, sense memòria pròpia:
+// el portal l'hi guarda en aquest navegador, a part per a cada persona, empresa i pàgina, i només li torna el seu.
+const esborranys = {
+  clau: null, dades: null, avisat: false,
+  obre(clau) {
+    this.clau = clau;
+    try { this.dades = JSON.parse(memoria.llegeix(clau)) || { t: 0, v: {} }; } catch { this.dades = { t: 0, v: {} }; }
+    return this.dades;
+  },
+  desa() { try { localStorage.setItem("portal-" + this.clau, JSON.stringify(this.dades)); } catch { if (!this.avisat) { this.avisat = true; avisa(t("Este navegador no puede guardar lo que escribe. Envíelo antes de cerrar la página.")); } } },
+  posa(k, v) {
+    if (!this.clau || typeof k !== "string" || k.length > 300 || (v !== null && typeof v !== "string")) return;
+    if (v === null) delete this.dades.v[k]; else this.dades.v[k] = v;
+    this.dades.t = Date.now();
+    this.desa();
+  },
+  // Si el que es va enviar (potser des d'un altre aparell) és més nou que el que hi ha aquí, mana l'enviament. El que no va
+  // viatjar perquè és personal es queda com estava.
+  posaEnviat(m, quan) {
+    const d = this.dades;
+    if (!m || typeof m !== "object" || !m.valors || !Array.isArray(m.prefixos) || !(Date.parse(quan) > d.t)) return;
+    const no = new Set(m.privades || []);
+    Object.keys(d.v).forEach((k) => { if (!no.has(k) && !(k in m.valors) && m.prefixos.some((p) => k.startsWith(p))) delete d.v[k]; });
+    Object.entries(m.valors).forEach(([k, v]) => { if (typeof v === "string" && m.prefixos.some((p) => k.startsWith(p))) d.v[k] = v; });
+    d.t = Date.parse(quan);
+    this.desa();
+  },
+};
+async function preparaEsborrany(l, html) {
+  const pla = /data-envia-pla='([a-z0-9-]+)' data-versio='([a-z0-9]+)'/.exec(html);
+  esborranys.clau = null;
+  if (!pla && l.tipus !== "questionari") return null;
+  const de = empresa, canviada = () => empresa !== de || oberta !== l.id;   // s'ha obert una altra pàgina mentre s'esperava
+  const { data: s } = await sb.auth.getSession();
+  if (canviada()) return null;
+  const jo = s && s.session && s.session.user ? s.session.user.id : "";
+  const d = esborranys.obre(["esborrany", jo, de, pla ? pla[1] : l.tipus].join("|"));
+  if (pla) {
+    const { data } = await sb.from("ajustos").select("canvis, creat").eq("empresa_id", de).order("creat", { ascending: false });
+    if (canviada()) return null;
+    for (const a of data || []) {
+      const r = (Array.isArray(a.canvis) ? a.canvis : []).find((c) => c && c.pagina === pla[1] && c.camp === "respostes");
+      if (r) { if (r.versio === pla[2] && r.valor) esborranys.posaEnviat(r.valor.memoria, a.creat); break; }
+    }
+  }
+  return d.v;
+}
+
+// Els fitxers triats i encara no enviats, també en aquest navegador.
+function caixaFitxers(mode, accio) {
+  return new Promise((ok, ko) => {
+    const q = indexedDB.open("portal-esborranys", 1);
+    q.onupgradeneeded = () => q.result.createObjectStore("fitxers");
+    q.onerror = () => ko(q.error);
+    q.onsuccess = () => {
+      const tr = q.result.transaction("fitxers", mode), r = accio(tr.objectStore("fitxers"));
+      tr.oncomplete = () => { q.result.close(); ok(r && r.result); };
+      tr.onerror = tr.onabort = () => { q.result.close(); ko(tr.error); };
+    };
+  });
+}
+const MAX_FITXER = 25 * 1048576;
+const FORMATS = /\.(pdf|docx?|xlsx?|odt|ods|jpe?g|png|heic|webp|zip|txt|eml|msg|p7m|xsig)$/i;
+async function fitxers(m) {
+  if (!esborranys.clau || typeof (m.k ?? "") !== "string") throw new Error("fitxer");
+  const k = esborranys.clau + "|" + m.k;
+  if (m.op === "fitxer-llegeix") return (await caixaFitxers("readonly", (c) => c.get(k))) || null;
+  if (m.op === "fitxer-treu") return void await caixaFitxers("readwrite", (c) => c.delete(IDBKeyRange.bound(k, k + "\uffff")));
+  if (!(m.fitxer instanceof Blob) || !m.fitxer.name || m.fitxer.size > MAX_FITXER || !FORMATS.test(m.fitxer.name)) throw new Error("fitxer");
+  if (m.op === "fitxer-desa") return void await caixaFitxers("readwrite", (c) => c.put(m.fitxer, k));
+  if (nomesMira.has(empresa) || !/^pla-[a-z0-9-]{1,120}$/.test(m.clau) || m.pas !== "acreditacio") throw new Error("només mira");
+  return pujaFitxer(empresa, m.clau, m.pas, m.fitxer);
 }
 
 window.addEventListener("message", async (e) => {
@@ -464,9 +556,16 @@ window.addEventListener("message", async (e) => {
     if (!rellotge) rellotge = setInterval(() => Object.keys(subscripcions).forEach((c) => envia(c)), 60000);
     return;
   }
+  if (m.op === "esborrany") return esborranys.posa(m.k, m.v);
+  if (/^(fitxer-(desa|llegeix|treu)|puja)$/.test(m.op)) {
+    const r = { genia: "resposta", n: m.n, ok: false };
+    try { r.valor = await fitxers(m); r.ok = true; } catch { r.error = "No se ha podido guardar."; }
+    if (fr.isConnected) fr.contentWindow.postMessage(r, "*");
+    return;
+  }
   if (m.op === "desa") {
     let r = { genia: "resposta", n: m.n, ok: false };
-    try { await desa(m.col, String(m.id || ""), m.data || {}); r.ok = true; }
+    try { await desa(m.col, String(m.id || ""), m.data || {}); r.ok = true; if (esborranys.clau && fr.isConnected) { esborranys.dades.t = Date.now(); esborranys.desa(); } }
     catch (err) { r.error = "No se ha podido guardar."; }
     if (!fr.isConnected) return;                       // la pàgina ja s'ha tancat
     fr.contentWindow.postMessage(r, "*");
@@ -511,7 +610,7 @@ async function envia(col, torna = true) {
       nota: a.nota || undefined, fecha: a.creat } }));
   }
   if (empresa !== de || oberta !== pag) return;   // mai dades d'una empresa a la pàgina d'una altra
-  if (fr.isConnected && fr.contentWindow) fr.contentWindow.postMessage({ genia: "instantania", col, docs }, "*");
+  if (fr.isConnected && fr.contentWindow) fr.contentWindow.postMessage({ genia: "instantania", col, docs, nomesMira: nomesMira.has(de) }, "*");
 }
 
 inici();
